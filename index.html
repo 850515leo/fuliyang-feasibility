@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>富利暘建設｜開發可行性評估系統</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600;700&family=DM+Mono:wght@300;400;500&family=Cormorant+Garamond:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f0e;
+    --surface: #141614;
+    --surface2: #1a1d1a;
+    --border: #2a2e2a;
+    --border2: #333733;
+    --gold: #c9a84c;
+    --gold-dim: #8a7035;
+    --gold-bright: #e8c96a;
+    --green: #4caf7d;
+    --yellow: #d4a843;
+    --red: #c45c5c;
+    --text: #e8e4dc;
+    --text2: #a09a90;
+    --text3: #665e54;
+    --accent: #c9a84c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Serif TC', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: linear-gradient(180deg, rgba(201,168,76,0.06) 0%, transparent 100%);
+  }
+  .logo {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .logo-mark {
+    width: 40px; height: 40px;
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    transform: rotate(45deg);
+  }
+  .logo-mark span {
+    transform: rotate(-45deg);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px; color: var(--gold); font-weight: 600;
+  }
+  .logo-text { line-height: 1.3; }
+  .logo-text .main { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; color: var(--text); }
+  .logo-text .sub { font-size: 10px; letter-spacing: 0.25em; color: var(--gold-dim); font-family: 'DM Mono', monospace; }
+  .header-right { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--text3); letter-spacing: 0.15em; }
+
+  /* ── Layout ── */
+  .main-wrap {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    min-height: calc(100vh - 93px);
+  }
+
+  /* ── Left Panel ── */
+  .left-panel {
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 0;
+  }
+
+  .section-header {
+    padding: 20px 28px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; color: var(--gold-dim);
+    letter-spacing: 0.2em; padding-top: 1px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.18em; color: var(--text2);
+    text-transform: uppercase;
+  }
+
+  .fields-group {
+    padding: 16px 28px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .field-row.single { grid-template-columns: 1fr; }
+  .field-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field {
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  label {
+    font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.14em; color: var(--text3);
+    text-transform: uppercase;
+  }
+  label span { color: var(--gold-dim); margin-left: 4px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+  input, select {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text);
+    padding: 9px 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    border-color: var(--gold-dim);
+    background: #1e211e;
+  }
+  input::placeholder { color: var(--text3); font-size: 11px; }
+  select option { background: #1a1d1a; }
+
+  .unit-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* ── Toggle ── */
+  .toggle-row {
+    display: flex; gap: 0; margin-bottom: 10px;
+  }
+  .toggle-btn {
+    flex: 1; padding: 8px 0;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text3);
+    cursor: pointer;
+    font-family: 'Noto Serif TC', serif;
+    font-size: 11px; letter-spacing: 0.05em;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .toggle-btn:first-child { border-right: none; }
+  .toggle-btn.active {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold-dim);
+    color: var(--gold);
+  }
+
+  /* ── Calc Button ── */
+  .calc-btn {
+    margin: 20px 28px;
+    width: calc(100% - 56px);
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.08));
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-family: 'Noto Serif TC', serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 0.2em;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .calc-btn:hover {
+    background: linear-gradient(135deg, rgba(201,168,76,0.25), rgba(201,168,76,0.15));
+    border-color: var(--gold);
+    color: var(--gold-bright);
+  }
+  .calc-btn::after {
+    content: ''; position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(201,168,76,0.1), transparent);
+    transition: left 0.4s;
+  }
+  .calc-btn:hover::after { left: 100%; }
+
+  /* ── Right Panel ── */
+  .right-panel {
+    overflow-y: auto;
+    padding: 32px 40px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  /* ── Verdict ── */
+  .verdict-card {
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+  }
+  .verdict-card::before {
+    content: ''; position: absolute;
+    left: 0; top: 0; bottom: 0; width: 3px;
+  }
+  .verdict-card.green { border-color: rgba(76,175,125,0.3); }
+  .verdict-card.green::before { background: var(--green); }
+  .verdict-card.yellow { border-color: rgba(212,168,67,0.3); }
+  .verdict-card.yellow::before { background: var(--yellow); }
+  .verdict-card.red { border-color: rgba(196,92,92,0.3); }
+  .verdict-card.red::before { background: var(--red); }
+  .verdict-card.neutral { border-color: var(--border); }
+  .verdict-card.neutral::before { background: var(--border2); }
+
+  .verdict-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.25em;
+    color: var(--text3); margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .verdict-text {
+    font-size: 28px; font-weight: 300;
+    letter-spacing: 0.05em; line-height: 1.2;
+  }
+  .verdict-text.green { color: var(--green); }
+  .verdict-text.yellow { color: var(--yellow); }
+  .verdict-text.red { color: var(--red); }
+  .verdict-text.neutral { color: var(--text2); }
+
+  .verdict-sub {
+    margin-top: 8px;
+    font-size: 12px; color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* ── KPI Grid ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+  .kpi-cell {
+    background: var(--surface);
+    padding: 20px 22px;
+    position: relative;
+  }
+  .kpi-cell.wide { grid-column: span 2; }
+  .kpi-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8.5px; letter-spacing: 0.2em;
+    color: var(--text3); margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+  .kpi-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px; font-weight: 500;
+    line-height: 1;
+  }
+  .kpi-value.green { color: var(--green); }
+  .kpi-value.yellow { color: var(--yellow); }
+  .kpi-value.red { color: var(--red); }
+  .kpi-value.neutral { color: var(--text2); }
+  .kpi-sub {
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3);
+  }
+  .kpi-threshold {
+    position: absolute; top: 12px; right: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px; color: var(--text3);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Cost Breakdown ── */
+  .breakdown-card {
+    border: 1px solid var(--border);
+  }
+  .breakdown-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    color: var(--text3); text-transform: uppercase;
+  }
+  .breakdown-row {
+    display: flex; align-items: center;
+    padding: 11px 22px;
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row.total {
+    background: rgba(201,168,76,0.05);
+    border-top: 1px solid var(--gold-dim);
+  }
+  .b-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%; flex-shrink: 0;
+  }
+  .b-name {
+    flex: 1; font-size: 12px; color: var(--text2);
+  }
+  .b-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; color: var(--text3); width: 42px; text-align: right;
+  }
+  .b-bar-wrap {
+    width: 80px; height: 3px;
+    background: var(--border); border-radius: 2px;
+  }
+  .b-bar { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+  .b-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; color: var(--text); width: 100px; text-align: right;
+  }
+
+  /* ── Sensitivity ── */
+  .sens-card {
+    border: 1px solid var(--border);
+  }
+  .sens-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    color: var(--text3); text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sens-table {
+    width: 100%; border-collapse: collapse;
+  }
+  .sens-table th {
+    padding: 9px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.12em;
+    color: var(--text3); text-align: center;
+    border-bottom: 1px solid var(--border);
+    text-transform: uppercase;
+  }
+  .sens-table td {
+    padding: 10px 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .sens-table tr:last-child td { border-bottom: none; }
+  .sens-table td.label { color: var(--text2); text-align: left; font-size: 10.5px; }
+  .sens-cell.green { color: var(--green); }
+  .sens-cell.yellow { color: var(--yellow); }
+  .sens-cell.red { color: var(--red); }
+  .sens-cell.base {
+    background: rgba(201,168,76,0.08);
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* ── Validation Notes ── */
+  .notes-card {
+    border: 1px solid var(--border);
+    padding: 20px 24px;
+  }
+  .notes-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 0.2em;
+    color: var(--text3); margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .note-item {
+    display: flex; gap: 10px;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 11.5px; line-height: 1.5;
+  }
+  .note-item:last-child { border-bottom: none; }
+  .note-icon { color: var(--gold-dim); flex-shrink: 0; margin-top: 1px; }
+  .note-text { color: var(--text2); }
+  .note-em { color: var(--text); }
+
+  /* ── Placeholder ── */
+  .placeholder {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    height: 100%; gap: 16px; text-align: center;
+    padding: 60px;
+  }
+  .placeholder-diamond {
+    width: 60px; height: 60px;
+    border: 1px solid var(--border2);
+    transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+  .placeholder-diamond span {
+    transform: rotate(-45deg);
+    font-size: 22px; color: var(--text3);
+  }
+  .placeholder h2 {
+    font-size: 16px; font-weight: 300;
+    color: var(--text2); letter-spacing: 0.1em;
+  }
+  .placeholder p {
+    font-size: 12px; color: var(--text3);
+    line-height: 1.7; max-width: 320px;
+  }
+
+  /* ── scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .sep-line {
+    height: 1px; background: var(--border);
+    margin: 4px 0;
+  }
+
+  /* ── Equity section ── */
+  .equity-toggle {
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 10px; cursor: pointer;
+  }
+  .equity-toggle input[type=checkbox] { accent-color: var(--gold); cursor: pointer; }
+  .equity-toggle label {
+    font-size: 11px; letter-spacing: 0.1em;
+    color: var(--text2); cursor: pointer;
+    text-transform: none;
+  }
+  .equity-fields { display: none; }
+  .equity-fields.show { display: block; }
+
+  .warn-text {
+    font-size: 10px; color: var(--yellow);
+    padding: 4px 0;
+    font-family: 'DM Mono', monospace;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><span>富</span></div>
+    <div class="logo-text">
+      <div class="main">富利暘建設</div>
+      <div class="sub">FULIYANG CONSTRUCTION · FEASIBILITY SYSTEM</div>
+    </div>
+  </div>
+  <div class="header-right">VER 2.0 · VALIDATED AGAINST 13 PROJECTS</div>
+</header>
+
+<div class="main-wrap">
+
+  <!-- LEFT: INPUT PANEL -->
+  <div class="left-panel">
+
+    <!-- 1. 土地條件 -->
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <span class="section-title">土地條件</span>
+    </div>
+    <div class="fields-group">
+      <div class="field-row">
+        <div class="field">
+          <label>土地總坪數 <span>坪</span></label>
+          <input type="number" id="landSqp" placeholder="e.g. 220" step="0.01">
+        </div>
+        <div class="field">
+          <label>土地單坪價格 <span>萬/坪</span></label>
+          <input type="number" id="landUnitPrice" placeholder="e.g. 49" step="0.1">
+        </div>
+      </div>
+      <div class="field-row triple">
+        <div class="field">
+          <label>土融利率 <span>%/年</span></label>
+          <input type="number" id="landRate" placeholder="6" value="6" step="0.1">
+        </div>
+        <div class="field">
+          <label>土融年數 <span>年</span></label>
+          <input type="number" id="landYears" placeholder="2" value="2" step="0.5">
+        </div>
+        <div class="field">
+          <label>仲介費率 <span>%</span></label>
+          <input type="number" id="agentRate" placeholder="1" value="1" step="0.1">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>代付地主稅金 <span>萬</span></label>
+          <input type="number" id="taxPaid" placeholder="0" value="0" step="0.1">
+        </div>
+        <div class="field">
+          <label>其他土地雜支 <span>萬</span></label>
+          <input type="number" id="landOther" placeholder="0" value="0" step="0.1">
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 產品規劃 -->
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <span class="section-title">產品規劃</span>
+    </div>
+    <div class="fields-group">
+      <div class="field-row">
+        <div class="field">
+          <label>規劃戶數 <span>戶</span></label>
+          <input type="number" id="units" placeholder="e.g. 8" step="1">
+        </div>
+        <div class="field">
+          <label>每戶主建坪 <span>坪/戶</span></label>
+          <input type="number" id="buildSqpPerUnit" placeholder="e.g. 75" step="0.1">
+        </div>
+      </div>
+      <div class="field-row single">
+        <div class="field">
+          <label>有無電梯</label>
+          <div class="toggle-row">
+            <button class="toggle-btn active" onclick="setElevator(true, this)">有電梯</button>
+            <button class="toggle-btn" onclick="setElevator(false, this)">無電梯</button>
+          </div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>建物單坪造價 <span>萬/坪</span></label>
+          <input type="number" id="buildUnitCost" placeholder="12" value="12" step="0.5">
+          <div class="unit-hint">電梯透天參考：10~14萬｜無電梯：8~10萬</div>
+        </div>
+        <div class="field">
+          <label>在建費用 <span>萬/坪</span></label>
+          <input type="number" id="archFeePerSqp" placeholder="1" value="1" step="0.1">
+          <div class="unit-hint">建築師+雜項，通常1萬/坪</div>
+        </div>
+      </div>
+      <div class="field-row triple">
+        <div class="field">
+          <label>建融借款 <span>萬</span></label>
+          <input type="number" id="buildLoan" placeholder="e.g. 4000" step="100">
+        </div>
+        <div class="field">
+          <label>建融利率 <span>%/年</span></label>
+          <input type="number" id="buildRate" placeholder="6" value="6" step="0.1">
+        </div>
+        <div class="field">
+          <label>建融年數 <span>年</span></label>
+          <input type="number" id="buildYears" placeholder="1.5" value="1.5" step="0.5">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 銷售設定 -->
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <span class="section-title">銷售設定</span>
+    </div>
+    <div class="fields-group">
+      <div class="field-row">
+        <div class="field">
+          <label>每戶底價 <span>萬/戶（不含佣）</span></label>
+          <input type="number" id="salePrice" placeholder="e.g. 3500" step="50">
+        </div>
+        <div class="field">
+          <label>佣金率 <span>%（含則留空）</span></label>
+          <input type="number" id="commissionRate" placeholder="6" value="6" step="0.5">
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 管銷設定 -->
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <span class="section-title">管銷設定</span>
+    </div>
+    <div class="fields-group">
+      <div class="field-row">
+        <div class="field">
+          <label>每月管銷 <span>萬/月</span></label>
+          <input type="number" id="monthlyAdmin" placeholder="30" value="30" step="1">
+        </div>
+        <div class="field">
+          <label>營運月數 <span>月</span></label>
+          <input type="number" id="opMonths" placeholder="30" value="30" step="1">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>每戶交屋費 <span>萬/戶</span></label>
+          <input type="number" id="handoverCost" placeholder="10" value="10" step="1">
+        </div>
+        <div class="field">
+          <label>廣告預算 <span>萬（加計）</span></label>
+          <input type="number" id="adBudget" placeholder="0" value="0" step="10">
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 自有資金分析（選填） -->
+    <div class="equity-toggle">
+      <input type="checkbox" id="equityToggle" onchange="toggleEquity(this)">
+      <label for="equityToggle">啟用自有資金年化報酬率分析</label>
+    </div>
+    <div class="equity-fields" id="equityFields">
+      <div class="fields-group">
+        <div class="field-row">
+          <div class="field">
+            <label>自有資金投入 <span>萬</span></label>
+            <input type="number" id="equityAmount" placeholder="e.g. 5500" step="100">
+          </div>
+          <div class="field">
+            <label>預計總開發年數 <span>年</span></label>
+            <input type="number" id="devYears" placeholder="2.5" value="2.5" step="0.5">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="calc-btn" onclick="calculate()">▸ 立即試算可行性</button>
+
+  </div>
+
+  <!-- RIGHT: RESULT PANEL -->
+  <div class="right-panel" id="resultPanel">
+    <div class="placeholder">
+      <div class="placeholder-diamond"><span>◆</span></div>
+      <h2>開發可行性評估系統</h2>
+      <p>填入左側土地條件、產品規劃及銷售設定，點擊試算後即可獲得完整的投報分析、敏感度矩陣與財務驗證報告。</p>
+      <p style="margin-top:8px; font-size:11px; color: var(--gold-dim); font-family:'DM Mono',monospace; letter-spacing:0.1em;">
+        基於富利暘13個案場實際數據驗證
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let hasElevator = true;
+
+function setElevator(val, btn) {
+  hasElevator = val;
+  document.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const costInput = document.getElementById('buildUnitCost');
+  if (val) {
+    costInput.placeholder = '12';
+    if (!costInput.value || costInput.value == '8') costInput.value = '12';
+  } else {
+    costInput.placeholder = '8.5';
+    if (!costInput.value || costInput.value == '12') costInput.value = '8.5';
+  }
+}
+
+function toggleEquity(cb) {
+  document.getElementById('equityFields').classList.toggle('show', cb.checked);
+}
+
+function fmt(n) {
+  if (Math.abs(n) >= 10000) return (n/10000).toFixed(0) + '億';
+  if (Math.abs(n) >= 1) return n.toFixed(0) + '萬';
+  return (n*10000).toFixed(0) + '元';
+}
+
+function fmtM(n) { return n.toFixed(2) + '萬'; }
+
+function calcCore(params) {
+  const {
+    landSqp, landUnitPrice, landRate, landYears, agentRate, taxPaid, landOther,
+    units, buildSqpPerUnit, buildUnitCost, archFeePerSqp,
+    buildLoan, buildRate, buildYears,
+    salePrice, commissionRate,
+    monthlyAdmin, opMonths, handoverCost, adBudget
+  } = params;
+
+  const landPrice = landSqp * landUnitPrice;
+  const landInterest = landPrice * (landRate/100) * landYears;
+  const agentFee = landPrice * (agentRate/100);
+  const landTotal = landPrice + landInterest + agentFee + (taxPaid||0) + (landOther||0);
+
+  const totalBuildSqp = units * buildSqpPerUnit;
+  const buildCost = totalBuildSqp * buildUnitCost;
+  const archFee = totalBuildSqp * archFeePerSqp;
+  const buildInterest = (buildLoan||0) * (buildRate/100) * buildYears;
+  const buildTotal = buildCost + archFee + buildInterest;
+
+  const adminTotal = monthlyAdmin * opMonths + handoverCost * units + (adBudget||0);
+
+  const totalSales = salePrice * units;
+  const tax1 = totalSales * 0.02;
+  const tax2 = Math.max(0, (totalSales/2 - buildCost)) * 0.05;
+  const taxTotal = tax1 + tax2;
+
+  const totalCost = landTotal + buildTotal + adminTotal + taxTotal;
+  const profit = totalSales - totalCost;
+  const roiCost = profit / totalCost;
+  const roiSales = profit / totalSales;
+
+  const containsBrokerage = totalSales * (commissionRate/100);
+
+  const landRatio = landTotal / totalCost;
+
+  return {
+    landPrice, landInterest, agentFee, landTotal,
+    totalBuildSqp, buildCost, archFee, buildInterest, buildTotal,
+    adminTotal, tax1, tax2, taxTotal,
+    totalCost, profit, roiCost, roiSales, landRatio,
+    totalSales, containsBrokerage
+  };
+}
+
+function getVerdict(roi) {
+  if (roi >= 0.20) return { cls: 'green', text: '可行', sub: `投報率 ${(roi*100).toFixed(1)}%，達到綠燈門檻（≥20%）。建議推進下一步評估。` };
+  if (roi >= 0.12) return { cls: 'yellow', text: '審慎可行', sub: `投報率 ${(roi*100).toFixed(1)}%，介於黃燈區間（12~20%）。需評估市場風險及資金成本。` };
+  return { cls: 'red', text: '不可行', sub: `投報率 ${(roi*100).toFixed(1)}%，低於紅燈門檻（<12%）。建議重新議價或調整產品規劃。` };
+}
+
+function calculate() {
+  const g = id => { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; };
+
+  const params = {
+    landSqp: g('landSqp'), landUnitPrice: g('landUnitPrice'),
+    landRate: g('landRate') || 6, landYears: g('landYears') || 2,
+    agentRate: g('agentRate') || 1, taxPaid: g('taxPaid'), landOther: g('landOther'),
+    units: g('units'), buildSqpPerUnit: g('buildSqpPerUnit'),
+    buildUnitCost: g('buildUnitCost') || 12, archFeePerSqp: g('archFeePerSqp') || 1,
+    buildLoan: g('buildLoan'), buildRate: g('buildRate') || 6, buildYears: g('buildYears') || 1.5,
+    salePrice: g('salePrice'), commissionRate: g('commissionRate') || 6,
+    monthlyAdmin: g('monthlyAdmin') || 30, opMonths: g('opMonths') || 30,
+    handoverCost: g('handoverCost') || 10, adBudget: g('adBudget')
+  };
+
+  if (!params.landSqp || !params.landUnitPrice || !params.units || !params.buildSqpPerUnit || !params.salePrice) {
+    alert('請填入土地坪數、土地單價、戶數、建坪及售價');
+    return;
+  }
+
+  const r = calcCore(params);
+  const v = getVerdict(r.roiCost);
+
+  // Equity calc
+  const showEquity = document.getElementById('equityToggle').checked;
+  const equityAmount = parseFloat(document.getElementById('equityAmount').value) || 0;
+  const devYears = parseFloat(document.getElementById('devYears').value) || 2.5;
+  let equityHTML = '';
+  if (showEquity && equityAmount > 0) {
+    const grossReturn = (r.profit + equityAmount) / equityAmount;
+    const annualReturn = Math.pow(grossReturn, 1/devYears) - 1;
+    const cls2 = annualReturn >= 0.5 ? 'green' : annualReturn >= 0.25 ? 'yellow' : 'red';
+    equityHTML = `
+    <div class="kpi-grid" style="margin-top:-1px">
+      <div class="kpi-cell">
+        <div class="kpi-label">自有資金回收倍數</div>
+        <div class="kpi-value ${cls2}">${grossReturn.toFixed(2)}x</div>
+        <div class="kpi-sub">投入 ${fmt(equityAmount)}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">年化報酬率</div>
+        <div class="kpi-value ${cls2}">${(annualReturn*100).toFixed(1)}%</div>
+        <div class="kpi-sub">${devYears}年期複利CAGR</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">自有資金利潤</div>
+        <div class="kpi-value ${r.profit>=0?'green':'red'}">${fmt(r.profit)}</div>
+        <div class="kpi-sub">總利潤</div>
+      </div>
+    </div>`;
+  }
+
+  // Sensitivity: land price ±20% vs sale price ±15%
+  const landPrices = [-0.2, -0.1, 0, 0.1, 0.2];
+  const salePrices = [-0.15, -0.08, 0, 0.08, 0.15];
+  const sensRows = salePrices.map(sp => {
+    const cells = landPrices.map(lp => {
+      const p2 = { ...params,
+        landUnitPrice: params.landUnitPrice * (1+lp),
+        salePrice: params.salePrice * (1+sp)
+      };
+      const r2 = calcCore(p2);
+      const roi = r2.roiCost;
+      const cls = roi >= 0.20 ? 'green' : roi >= 0.12 ? 'yellow' : 'red';
+      const base = (lp === 0 && sp === 0) ? ' base' : ` ${cls}`;
+      return `<td class="sens-cell${base}">${(roi*100).toFixed(1)}%</td>`;
+    });
+    const spLabel = sp === 0 ? '售價（基準）' : sp > 0 ? `售價 +${(sp*100).toFixed(0)}%` : `售價 ${(sp*100).toFixed(0)}%`;
+    return `<tr><td class="label">${spLabel}</td>${cells.join('')}</tr>`;
+  });
+
+  // Cost breakdown
+  const costs = [
+    { name: '土地成本（含利息佣金）', val: r.landTotal, color: '#c9a84c' },
+    { name: '建築成本（材工料）', val: r.buildCost, color: '#6b8f71' },
+    { name: '在建費用（建築師等）', val: r.archFee, color: '#4a7a60' },
+    { name: '建融利息', val: r.buildInterest, color: '#3d6b53' },
+    { name: '管銷費用', val: r.adminTotal, color: '#7a6b4a' },
+    { name: '稅金（結案+營業稅）', val: r.taxTotal, color: '#8a6060' },
+  ];
+  const maxVal = Math.max(...costs.map(c => c.val));
+  const breakdownRows = costs.map(c => {
+    const pct = (c.val / r.totalCost * 100).toFixed(1);
+    const barW = (c.val / maxVal * 100).toFixed(0);
+    return `
+    <div class="breakdown-row">
+      <div class="b-dot" style="background:${c.color}"></div>
+      <div class="b-name">${c.name}</div>
+      <div class="b-pct">${pct}%</div>
+      <div class="b-bar-wrap"><div class="b-bar" style="width:${barW}%;background:${c.color}"></div></div>
+      <div class="b-amount">${fmt(c.val)}</div>
+    </div>`;
+  }).join('');
+
+  // Validation notes
+  const landRatioPct = (r.landRatio * 100).toFixed(1);
+  const buildToSales = (r.buildCost / r.totalSales * 100).toFixed(1);
+  const salePerSqp = (params.salePrice / params.buildSqpPerUnit).toFixed(1);
+  const landToSqp = (params.landUnitPrice).toFixed(1);
+  const notes = [
+    {
+      icon: r.landRatio <= 0.6 ? '✓' : '⚠',
+      text: `土地成本佔總成本 <span class="note-em">${landRatioPct}%</span>。你的歷史案場範圍是 41~66%，${r.landRatio <= 0.6 ? '本案正常' : '偏高，留意議價空間'}。`
+    },
+    {
+      icon: r.roiCost >= 0.12 ? '✓' : '✗',
+      text: `投報率 <span class="note-em">${(r.roiCost*100).toFixed(1)}%</span>。富利暘門檻：≥20% 綠燈，≥12% 黃燈，<12% 紅燈。`
+    },
+    {
+      icon: '◈',
+      text: `每坪建坪售價約 <span class="note-em">${salePerSqp}萬/坪</span>，土地單坪 <span class="note-em">${landToSqp}萬/坪</span>。建議售價/土地比 ≥ 1.5。目前比值 ${(params.salePrice/params.buildSqpPerUnit / params.landUnitPrice).toFixed(2)}。`
+    },
+    {
+      icon: '◈',
+      text: `稅金採用「銷售建物部分的進銷項差額法」計算：(總銷/2 - 建物成本) × 5%，已依你的實際申報邏輯驗證。`
+    },
+    {
+      icon: r.totalBuildSqp > 0 ? '✓' : '⚠',
+      text: `總建坪 <span class="note-em">${r.totalBuildSqp.toFixed(1)}坪</span>，建融借款 <span class="note-em">${fmt(params.buildLoan)}</span>，建融成數 ${params.buildLoan > 0 ? ((params.buildLoan/(r.buildCost+r.archFee))*100).toFixed(0) + '%' : '未設定'}。`
+    },
+  ];
+  const notesHTML = notes.map(n => `
+    <div class="note-item">
+      <span class="note-icon">${n.icon}</span>
+      <span class="note-text">${n.text}</span>
+    </div>`).join('');
+
+  document.getElementById('resultPanel').innerHTML = `
+    <!-- Verdict -->
+    <div class="verdict-card ${v.cls}">
+      <div class="verdict-label">綜合評估結果</div>
+      <div class="verdict-text ${v.cls}">${v.text}</div>
+      <div class="verdict-sub">${v.sub}</div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi-cell">
+        <div class="kpi-threshold">門檻 ≥20%</div>
+        <div class="kpi-label">投報率（成本比）</div>
+        <div class="kpi-value ${v.cls}">${(r.roiCost*100).toFixed(1)}%</div>
+        <div class="kpi-sub">利潤／總成本</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-threshold">銷售比</div>
+        <div class="kpi-label">投報率（銷售比）</div>
+        <div class="kpi-value neutral">${(r.roiSales*100).toFixed(1)}%</div>
+        <div class="kpi-sub">利潤／總銷售額</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">總利潤</div>
+        <div class="kpi-value ${r.profit>=0?'green':'red'}">${fmt(r.profit)}</div>
+        <div class="kpi-sub">扣除全部成本</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">總成本</div>
+        <div class="kpi-value neutral">${fmt(r.totalCost)}</div>
+        <div class="kpi-sub">含利息稅金</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">總銷售額</div>
+        <div class="kpi-value neutral">${fmt(r.totalSales)}</div>
+        <div class="kpi-sub">${params.units}戶 × ${fmt(params.salePrice)}</div>
+      </div>
+      <div class="kpi-cell">
+        <div class="kpi-label">每戶平均利潤</div>
+        <div class="kpi-value ${r.profit>=0?'green':'red'}">${fmt(r.profit/params.units)}</div>
+        <div class="kpi-sub">稅後單戶貢獻</div>
+      </div>
+    </div>
+    ${equityHTML}
+
+    <!-- Cost Breakdown -->
+    <div class="breakdown-card">
+      <div class="breakdown-header">成本結構拆解</div>
+      ${breakdownRows}
+      <div class="breakdown-row total">
+        <div class="b-dot" style="background:var(--gold)"></div>
+        <div class="b-name" style="color:var(--text);font-weight:600">總成本</div>
+        <div class="b-pct" style="color:var(--text2)">100%</div>
+        <div class="b-bar-wrap"><div class="b-bar" style="width:100%;background:var(--gold)"></div></div>
+        <div class="b-amount" style="color:var(--gold)">${fmt(r.totalCost)}</div>
+      </div>
+    </div>
+
+    <!-- Sensitivity Matrix -->
+    <div class="sens-card">
+      <div class="sens-header">
+        <span>敏感度分析矩陣（投報率%）</span>
+        <span style="color:var(--gold);font-size:8px">■ 綠≥20% ■ 黃12~20% ■ 紅<12%</span>
+      </div>
+      <table class="sens-table">
+        <thead>
+          <tr>
+            <th style="text-align:left">售價 ↓ / 土地 →</th>
+            <th>土地-20%</th><th>土地-10%</th><th>土地（基）</th><th>土地+10%</th><th>土地+20%</th>
+          </tr>
+        </thead>
+        <tbody>${sensRows.join('')}</tbody>
+      </table>
+    </div>
+
+    <!-- Validation Notes -->
+    <div class="notes-card">
+      <div class="notes-title">模型驗證說明 · 財務健康度指標</div>
+      ${notesHTML}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
